@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Simple Git Visualizer</title>
+<link rel="stylesheet" href="styling.css">
+</head>
+<body>
+
+<h2>Git Visualizer</h2>
+
+<label>File Name:</label><br>
+<input id="file"><br><br>
+
+<label>Extra Input (target filename or commit message):</label><br>
+<input id="extra"><br><br>
+
+<label>Select Command:</label><br>
+<select id="cmd">
+<option value="add">git add</option>
+<option value="rm">git rm</option>
+<option value="mv">git mv</option>
+<option value="commit">git commit</option>
+<option value="status">git status</option>
+<option value="log">git log</option>
+<option value="reset">git reset</option>
+</select><br><br>
+
+<button onclick="run()">Run Command</button>
+<button onclick="undo()">Undo</button>
+<button onclick="resetAll()">Reset</button>
+
+<h3>Command Information</h3>
+<div id="info"></div>
+
+<h3>Command Details (Actual Terminal Command)</h3>
+<div id="details"></div>
+
+<h3>History</h3>
+<div id="history"></div>
+
+<h3>Current Output</h3>
+<div id="output"></div>
+
+<script>
+let working = {};
+let staging = {};
+let commits = [];
+let history = [];
+let snapshots = [];
+
+function snapshot() {
+    snapshots.push({
+        working: JSON.parse(JSON.stringify(working)),
+        staging: JSON.parse(JSON.stringify(staging)),
+        commits: JSON.parse(JSON.stringify(commits)),
+        history: JSON.parse(JSON.stringify(history))
+    });
+}
+
+function writeHistory(t) {
+    history.push(t);
+    document.getElementById("history").textContent = history.join("\n");
+}
+
+function setInfo(t) { document.getElementById("info").textContent = t; }
+function setOutput(t) { document.getElementById("output").textContent = t; writeHistory(t); }
+function setDetails(t) { document.getElementById("details").textContent = t; }
+
+function undo() {
+    if (!snapshots.length) return;
+    let s = snapshots.pop();
+    working = s.working;
+    staging = s.staging;
+    commits = s.commits;
+    history = s.history;
+    document.getElementById("history").textContent = history.join("\n");
+    setOutput("Undo completed");
+    setInfo("Restored to previous state.");
+    setDetails("Undo reverted the last operation.");
+}
+
+function resetAll() {
+    working = {};
+    staging = {};
+    commits = [];
+    history = [];
+    snapshots = [];
+    document.getElementById("history").textContent = "";
+    setOutput("Repository reset");
+    setInfo("All states cleared.");
+    setDetails("Repository reset → No git commands active.");
+}
+
+function run() {
+    snapshot();
+    let file = document.getElementById("file").value.trim();
+    let extra = document.getElementById("extra").value.trim();
+    let cmd = document.getElementById("cmd").value;
+
+    if (cmd === "add") {
+        if (!file) return setOutput("Filename required.");
+        working[file] = "(content)";
+        staging[file] = "(content)";
+        setOutput(`Added ${file} to staging`);
+        setInfo("File staged. Ready for commit.");
+        setDetails(`Command Run:\ngit add ${file}`);
+
+    } else if (cmd === "rm") {
+        if (!file) return setOutput("Filename required.");
+        delete working[file];
+        staging[file] = null;
+        setOutput(`Removed ${file}`);
+        setInfo("File removed. Commit will finalize deletion.");
+        setDetails(`Command Run:\ngit rm ${file}`);
+
+    } else if (cmd === "mv") {
+        if (!file || !extra) return setOutput("Source and target required.");
+        working[extra] = working[file] || "(content)";
+        delete working[file];
+        staging[file] = null;
+        staging[extra] = "(content)";
+        setOutput(`Moved ${file} to ${extra}`);
+        setInfo("Rename staged. Commit to finalize.");
+        setDetails(`Command Run:\ngit mv ${file} ${extra}`);
+
+    } else if (cmd === "commit") {
+        if (!Object.keys(staging).length) return setOutput("Nothing to commit.");
+        let id = "c" + (commits.length + 1);
+        commits.push({ id: id, files: JSON.parse(JSON.stringify(working)) });
+        staging = {};
+        setOutput(`Created commit ${id}`);
+        setInfo("Changes saved. Ready for next modifications.");
+        setDetails(`Command Run:\ngit commit -m "${extra || "commit"}"`);
+
+    } else if (cmd === "status") {
+        let t = "Working Directory:\n" +
+                JSON.stringify(working, null, 2) +
+                "\n\nStaging:\n" +
+                JSON.stringify(staging, null, 2);
+        setOutput(t);
+        setInfo("Status shows pending changes.");
+        setDetails("Command Run:\ngit status");
+
+    } else if (cmd === "log") {
+        if (!commits.length) return setOutput("No commits.");
+        let t = commits.map(c => c.id).join("\n");
+        setOutput(t);
+        setInfo("Commit history displayed.");
+        setDetails("Command Run:\ngit log");
+
+    } else if (cmd === "reset") {
+        if (!commits.length) return setOutput("No commits to reset.");
+        commits.pop();
+        setOutput("Reset to previous commit");
+        setInfo("Latest commit removed.");
+        setDetails("Command Run:\ngit reset HEAD~1");
+    }
+}
+</script>
+
+</body>
+</html>

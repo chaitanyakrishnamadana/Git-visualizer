@@ -1,0 +1,130 @@
+/* ---------- Global Reset ---------- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* ---------- Page Layout ---------- */
+body {
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    background: #f0f2f5;
+    padding: 30px;
+    color: #333;
+}
+
+/* ---------- Main Container ---------- */
+body > * {
+    max-width: 900px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* ---------- Heading ---------- */
+h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #222;
+}
+
+h3 {
+    margin-top: 30px;
+    margin-bottom: 10px;
+    color: #444;
+}
+
+/* ---------- Labels ---------- */
+label {
+    font-weight: 600;
+    margin-bottom: 5px;
+    display: block;
+}
+
+/* ---------- Inputs & Select ---------- */
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    background: #fff;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: #4f46e5;
+}
+
+/* ---------- Buttons ---------- */
+button {
+    padding: 10px 18px;
+    margin-top: 15px;
+    margin-right: 10px;
+    border: none;
+    border-radius: 6px;
+    background: #4f46e5;
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+button:hover {
+    background: #3730a3;
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+/* ---------- Output Panels ---------- */
+#info,
+#details,
+#history,
+#output {
+    white-space: pre-wrap;
+    background: #ffffff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 15px;
+    margin-top: 10px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* ---------- Section Highlighting ---------- */
+#info {
+    border-left: 5px solid #22c55e;
+    background: #f0fdf4;
+}
+
+#details {
+    border-left: 5px solid #3b82f6;
+    background: #eff6ff;
+}
+
+#history {
+    border-left: 5px solid #f59e0b;
+    background: #fffbeb;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+#output {
+    border-left: 5px solid #ef4444;
+    background: #fef2f2;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 600px) {
+    body {
+        padding: 15px;
+    }
+
+    button {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+}
